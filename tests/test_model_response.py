@@ -33,3 +33,30 @@ def test_accepts_complete_response() -> None:
     assert response.latency_ms == 125.0
     assert response.input_tokens == 10
     assert response.output_tokens == 5
+
+
+def test_accepts_response_without_token_usage() -> None:
+    data = _response_data()
+    data.pop("input_tokens")
+    data.pop("output_tokens")
+
+    response = ModelResponse.model_validate(data)
+
+    assert response.input_tokens is None
+    assert response.output_tokens is None
+
+
+def test_rejects_negative_latency() -> None:
+    data = _response_data()
+    data["latency_ms"] = -1
+
+    with pytest.raises(ValidationError):
+        ModelResponse.model_validate(data)
+
+
+def test_rejects_unknown_field() -> None:
+    data = _response_data()
+    data["unexpected"] = "value"
+
+    with pytest.raises(ValidationError):
+        ModelResponse.model_validate(data)
