@@ -22,3 +22,14 @@ def test_rejects_negative_token_counts(field: str) -> None:
 
     with pytest.raises(ValidationError):
         ModelResponse.model_validate(data)
+
+
+def test_accepts_complete_response() -> None:
+    response = ModelResponse.model_validate(_response_data())
+
+    assert response.content == "The answer is 42."
+    assert response.provider == "test-provider"
+    assert response.model == "test-model"
+    assert response.latency_ms == 125.0
+    assert response.input_tokens == 10
+    assert response.output_tokens == 5
