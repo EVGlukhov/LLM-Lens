@@ -7,7 +7,9 @@ authors = [
     { name = "Evgeny Glukhov", email = "jgluhov@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "pydantic>=2.14.4",
+]
 
 [project.scripts]
 llm-lens = "llm_lens:main"
@@ -21,3 +23,5 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+[tool.ruff]
+line-length = 79
