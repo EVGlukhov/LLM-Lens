@@ -38,7 +38,7 @@
 - [x] Определить типизированную схему `TestCase`: `id`, `category`, `input`, необязательные `expected_output`, `context`, `difficulty` и metadata; покрыть валидацию тестами.
 - [x] Определить схему успешного ответа модели `ModelResponse`: текст ответа, latency, необязательный token usage, model/provider.
 - [x] Покрыть `ModelResponse` тестами полного ответа, отсутствующего token usage, отрицательной latency, отрицательных token counts и неизвестных полей.
-- [ ] Определить отдельную схему статуса/ошибки вызова модели; не представлять ошибку как успешный `ModelResponse`.
+- [x] Определить отдельную схему `ModelRunFailure` для неуспешного вызова и покрыть валидацию; не представлять ошибку как успешный `ModelResponse`.
 - [x] Определить базовый асинхронный контракт `ModelAdapter.generate(prompt) -> ModelResponse` и общий тип ошибки adapter.
 - [ ] Расширить контракт generation-настройками и уточнить передачу/обработку ошибок вызова.
 - [ ] Определить контракт `Metric.evaluate` и общий `EvaluationResult`: имя метрики, score, reason и необязательные детали.
