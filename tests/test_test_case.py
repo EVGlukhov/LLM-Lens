@@ -8,19 +8,19 @@ def _case_data() -> dict[str, object]:
     return {
         "id": "test_001",
         "category": "factual_qa",
-        "input": "Когда основана компания",
+        "input": "When was the company founded?",
     }
 
 
 def test_accepts_case_with_expected_output_and_context() -> None:
     data = _case_data()
-    data["expected_output"] = "В 2015 году."
-    data["context"] = "Компания была основана в 2015 году."
+    data["expected_output"] = "In 2015."
+    data["context"] = "The company was founded in 2015."
 
     case = DatasetCase.model_validate(data)
 
-    assert case.expected_output == "В 2015 году."
-    assert case.context == "Компания была основана в 2015 году."
+    assert case.expected_output == "In 2015."
+    assert case.context == "The company was founded in 2015."
 
 
 def test_accepts_case_without_expected_output_and_context() -> None:
