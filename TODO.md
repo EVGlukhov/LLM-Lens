@@ -40,7 +40,9 @@
 - [x] Покрыть `ModelResponse` тестами полного ответа, отсутствующего token usage, отрицательной latency, отрицательных token counts и неизвестных полей.
 - [x] Определить отдельную схему `ModelRunFailure` для неуспешного вызова и покрыть валидацию; не представлять ошибку как успешный `ModelResponse`.
 - [x] Определить базовый асинхронный контракт `ModelAdapter.generate(prompt) -> ModelResponse` и общий тип ошибки adapter.
-- [ ] Расширить контракт generation-настройками и уточнить передачу/обработку ошибок вызова.
+- [x] Определить и проверить `GenerationConfig` с temperature и ограничением output tokens.
+- [ ] Обновить `ModelAdapter.generate`, чтобы он принимал `GenerationConfig`.
+- [ ] Уточнить передачу ошибок adapter и преобразование их в `ModelRunFailure` на уровне runner.
 - [ ] Определить контракт `Metric.evaluate` и общий `EvaluationResult`: имя метрики, score, reason и необязательные детали.
 - [ ] Валидировать входной dataset и сообщать номер/идентификатор некорректной записи; не пропускать ошибки молча.
 - [ ] Поддержать JSON-файл и включить небольшой демонстрационный dataset с категориями factual QA, RAG и instruction following.
