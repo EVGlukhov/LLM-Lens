@@ -35,7 +35,7 @@ make check
 
 ## Project structure
 
-```
+```text
 src/llm_lens/
   datasets/     JSON loading, validation, and demo data
   evaluation/   Metric contracts
@@ -45,5 +45,5 @@ tests/          Automated tests
 examples/       Example configuration
 ```
 
-The file `examples/generation.example.toml` is illustrative only.
-The application does not load it yet.
+The project includes a local Ollama adapter. It does not yet include a
+GigaChat adapter, benchmark CLI, or implemented evaluation metrics.
