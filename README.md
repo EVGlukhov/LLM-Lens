@@ -9,12 +9,15 @@ models. It is currently under development.
   failures, and evaluation results.
 - An asynchronous model adapter contract and a runner that converts
   expected adapter errors into structured failures.
+- Provider adapters for local Ollama and GigaChat, with normalized responses
+  and token usage when available.
 - JSON dataset loading and validation with record-level error messages.
 - A small demo dataset covering factual QA, RAG, and instruction following.
 - A metric protocol for future evaluators.
 
-The project does not yet include real provider integrations, a benchmark
-CLI, or implemented evaluation metrics.
+The project does not yet include a benchmark CLI or implemented evaluation
+metrics. GigaChat credentials are read from `GIGACHAT_CREDENTIALS`; keep the
+key out of source code and version control.
 
 ## Requirements
 
@@ -39,11 +42,8 @@ make check
 src/llm_lens/
   datasets/     JSON loading, validation, and demo data
   evaluation/   Metric contracts
-  models/       Model adapter contract and runner
+  models/       Provider adapters and runner
   schemas/      Typed data models
 tests/          Automated tests
 examples/       Example configuration
 ```
-
-The project includes a local Ollama adapter. It does not yet include a
-GigaChat adapter, benchmark CLI, or implemented evaluation metrics.
