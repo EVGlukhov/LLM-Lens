@@ -1,0 +1,6 @@
+[dataset]
+path = "src/llm_lens/datasets/demo.json"
+
+[generation]
+temperature = 0.0
+max_output_tokens = 256
