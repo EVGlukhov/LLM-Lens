@@ -4,5 +4,6 @@
     "editor.formatOnSave": true
   },
   "ruff.importStrategy": "fromEnvironment",
-  "cSpell.language": "en,ru-RU"
+  "cSpell.language": "en,ru-RU",
+  "cSpell.words": ["Ollama", "qwen"]
 }
