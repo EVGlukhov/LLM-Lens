@@ -1,7 +1,18 @@
+from dataclasses import dataclass
+
 from llm_lens.models.base import ModelAdapter, ModelAdapterError
+from llm_lens.schemas.benchmark_result import BenchmarkResult
 from llm_lens.schemas.generation_config import GenerationConfig
 from llm_lens.schemas.model_response import ModelResponse
 from llm_lens.schemas.model_run import ModelRunFailure
+from llm_lens.schemas.test_case import TestCase
+
+
+@dataclass(frozen=True)
+class ModelTarget:
+    provider: str
+    model: str
+    adapter: ModelAdapter
 
 
 async def run_model(
@@ -20,3 +31,39 @@ async def run_model(
             error_type=type(error).__name__,
             message=str(error),
         )
+
+
+async def run_benchmark(
+    test_cases: list[TestCase],
+    models: list[ModelTarget],
+    config: GenerationConfig,
+) -> list[BenchmarkResult]:
+    results: list[BenchmarkResult] = []
+
+    for test_case in test_cases:
+        if test_case.context:
+            prompt = (
+                f"Context:\n{test_case.context}\n\n"
+                f"Question:\n{test_case.input}"
+            )
+        else:
+            prompt = test_case.input
+
+        for target in models:
+            result = await run_model(
+                target.adapter,
+                prompt,
+                config,
+                provider=target.provider,
+                model=target.model,
+            )
+            results.append(
+                BenchmarkResult(
+                    test_case_id=test_case.id,
+                    provider=target.provider,
+                    model=target.model,
+                    result=result,
+                )
+            )
+
+    return results

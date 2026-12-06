@@ -3,10 +3,11 @@ import asyncio
 import pytest
 
 from llm_lens.models.base import ModelAdapterError
-from llm_lens.models.runner import run_model
+from llm_lens.models.runner import ModelTarget, run_benchmark, run_model
 from llm_lens.schemas.generation_config import GenerationConfig
 from llm_lens.schemas.model_response import ModelResponse
 from llm_lens.schemas.model_run import ModelRunFailure
+from llm_lens.schemas.test_case import TestCase as DatasetTestCase
 
 
 class SuccessfulAdapter:
@@ -27,6 +28,26 @@ class FailingAdapter:
 class UnexpectedFailureAdapter:
     async def generate(self, prompt, config) -> ModelResponse:
         raise RuntimeError("Unexpected error")
+
+
+class RecordingAdapter:
+    def __init__(
+        self, model: str, provider: str, calls: list[tuple[str, str]]
+    ) -> None:
+        self._model = model
+        self._provider = provider
+        self._calls = calls
+
+    async def generate(
+        self, prompt: str, config: GenerationConfig
+    ) -> ModelResponse:
+        self._calls.append((self._model, prompt))
+        return ModelResponse(
+            content=f"Answer from {self._model}",
+            provider=self._provider,
+            model=self._model,
+            latency_ms=0,
+        )
 
 
 def test_returns_model_response_on_success() -> None:
@@ -73,3 +94,51 @@ def test_does_not_catch_unexpected_errors() -> None:
                 model="test-model",
             )
         )
+
+
+def test_runs_each_case_on_each_model_in_order() -> None:
+    calls: list[tuple[str, str]] = []
+    model_a = RecordingAdapter("model-a", "provider-a", calls)
+    model_b = RecordingAdapter("model-b", "provider-b", calls)
+
+    cases = [
+        DatasetTestCase(
+            id="rag-1",
+            category="rag",
+            input="Where is the company located?",
+            context="The company is located in Berlin.",
+        ),
+        DatasetTestCase(
+            id="qa-1", category="factual-qa", input="What is Python?"
+        ),
+    ]
+    models = [
+        ModelTarget(provider="provider-a", model="model-a", adapter=model_a),
+        ModelTarget(provider="provider-b", model="model-b", adapter=model_b),
+    ]
+
+    results = asyncio.run(
+        run_benchmark(
+            test_cases=cases, models=models, config=GenerationConfig()
+        )
+    )
+
+    rag_prompt = (
+        "Context:\nThe company is located in Berlin.\n\n"
+        "Question:\nWhere is the company located?"
+    )
+    assert calls == [
+        ("model-a", rag_prompt),
+        ("model-b", rag_prompt),
+        ("model-a", "What is Python?"),
+        ("model-b", "What is Python?"),
+    ]
+    assert [
+        (result.test_case_id, result.provider, result.model)
+        for result in results
+    ] == [
+        ("rag-1", "provider-a", "model-a"),
+        ("rag-1", "provider-b", "model-b"),
+        ("qa-1", "provider-a", "model-a"),
+        ("qa-1", "provider-b", "model-b"),
+    ]
