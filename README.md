@@ -1,7 +1,12 @@
 # LLM-Lens
 
-LLM-Lens is a Python project for evaluating and comparing large language
-models. It is currently under development.
+![LLM-Lens evaluation dashboard](assets/llm-lens-dashboard.png)
+
+> **See beyond the answer. Measure how your LLMs really perform.**
+
+LLM-Lens is an extensible evaluation workbench for comparing large language
+models—with consistent test sets, transparent measurements, and an evaluation
+core designed to grow. It is currently under development.
 
 ## Current features
 
@@ -13,11 +18,14 @@ models. It is currently under development.
   and token usage when available.
 - JSON dataset loading and validation with record-level error messages.
 - A small demo dataset covering factual QA, RAG, and instruction following.
-- A metric protocol for future evaluators.
+- A metric protocol and a deterministic `AnswerCorrectness` first slice using
+  normalized exact text matching.
 
-The project does not yet include a benchmark CLI or implemented evaluation
-metrics. GigaChat credentials are read from `GIGACHAT_CREDENTIALS`; keep the
-key out of source code and version control.
+A benchmark CLI, judge-based metrics, and report generation are not yet
+implemented. The current correctness metric compares normalized text; it does
+not recognize paraphrases or semantic equivalence. GigaChat credentials are
+read from `GIGACHAT_CREDENTIALS`; keep the key out of source code and version
+control.
 
 ## Requirements
 
