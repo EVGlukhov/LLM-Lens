@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from time import perf_counter
 
 from llm_lens.models.base import ModelAdapter, ModelAdapterError
 from llm_lens.schemas.benchmark_result import BenchmarkResult
@@ -50,6 +51,7 @@ async def run_benchmark(
             prompt = test_case.input
 
         for target in models:
+            started_at = perf_counter()
             result = await run_model(
                 target.adapter,
                 prompt,
@@ -57,12 +59,14 @@ async def run_benchmark(
                 provider=target.provider,
                 model=target.model,
             )
+            latency_ms = (perf_counter() - started_at) * 1000
             results.append(
                 BenchmarkResult(
                     test_case_id=test_case.id,
                     provider=target.provider,
                     model=target.model,
                     result=result,
+                    latency_ms=latency_ms,
                 )
             )
 

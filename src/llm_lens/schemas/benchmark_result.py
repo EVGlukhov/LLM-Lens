@@ -11,3 +11,4 @@ class BenchmarkResult(BaseModel):
     provider: str = Field(min_length=1)
     model: str = Field(min_length=1)
     result: ModelResponse | ModelRunFailure
+    latency_ms: float = Field(ge=0)

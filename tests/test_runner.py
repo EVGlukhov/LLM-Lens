@@ -142,3 +142,32 @@ def test_runs_each_case_on_each_model_in_order() -> None:
         ("qa-1", "provider-a", "model-a"),
         ("qa-1", "provider-b", "model-b"),
     ]
+
+
+def test_records_runner_latency(monkeypatch: pytest.MonkeyPatch) -> None:
+    ticks = iter([10.0, 10.025])
+    monkeypatch.setattr(
+        "llm_lens.models.runner.perf_counter", lambda: next(ticks)
+    )
+
+    results = asyncio.run(
+        run_benchmark(
+            test_cases=[
+                DatasetTestCase(
+                    id="qa-1", category="factual-qa", input="What is Python?"
+                )
+            ],
+            models=[
+                ModelTarget(
+                    provider="test-provider",
+                    model="test-model",
+                    adapter=SuccessfulAdapter(),
+                )
+            ],
+            config=GenerationConfig(),
+        )
+    )
+
+    assert results[0].latency_ms == pytest.approx(25.0)
+    assert isinstance(results[0].result, ModelResponse)
+    assert results[0].result.latency_ms == 10
