@@ -40,3 +40,19 @@ def test_rejects_missing_file(tmp_path: Path) -> None:
 
     with pytest.raises(DatasetLoadError, match="not found"):
         load_dataset(path)
+
+
+DEMO_DATASET = (
+    Path(__file__).parents[1] / "src" / "llm_lens" / "datasets" / "demo.json"
+)
+
+
+def test_loads_demo_dataset() -> None:
+    result = load_dataset(DEMO_DATASET)
+
+    assert len(result) == 3
+    assert {test_case.category for test_case in result} == {
+        "factual-qa",
+        "rag",
+        "instruction-following",
+    }

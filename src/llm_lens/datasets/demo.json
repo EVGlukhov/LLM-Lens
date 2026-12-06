@@ -1,0 +1,24 @@
+[
+  {
+    "id": "factual-1",
+    "category": "factual-qa",
+    "input": "What is Python?",
+    "expected_output": "Python is a high-level programming language.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "rag-1",
+    "category": "rag",
+    "input": "In what year was the company founded?",
+    "expected_output": "2015",
+    "context": "The company was founded in 2015. Its main office is in Berlin.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "instruction-1",
+    "category": "instruction-following",
+    "input": "Reply with exactly two words: blue sky",
+    "expected_output": "blue sky",
+    "difficulty": "easy"
+  }
+]
