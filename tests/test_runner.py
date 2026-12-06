@@ -50,6 +50,17 @@ class RecordingAdapter:
         )
 
 
+class SlowAdapter:
+    async def generate(self, prompt, config) -> ModelResponse:
+        await asyncio.sleep(0.1)
+        return ModelResponse(
+            content="Slow response",
+            provider="slow-provider",
+            model="slow-model",
+            latency_ms=100,
+        )
+
+
 def test_returns_model_response_on_success() -> None:
     result = asyncio.run(
         run_model(
@@ -171,3 +182,68 @@ def test_records_runner_latency(monkeypatch: pytest.MonkeyPatch) -> None:
     assert results[0].latency_ms == pytest.approx(25.0)
     assert isinstance(results[0].result, ModelResponse)
     assert results[0].result.latency_ms == 10
+
+
+def test_continues_after_timeout() -> None:
+    results = asyncio.run(
+        run_benchmark(
+            test_cases=[
+                DatasetTestCase(
+                    id="qa-1", category="factual-qa", input="What is Python?"
+                )
+            ],
+            models=[
+                ModelTarget(
+                    provider="slow-provider",
+                    model="slow-model",
+                    adapter=SlowAdapter(),
+                ),
+                ModelTarget(
+                    provider="test-provider",
+                    model="test-model",
+                    adapter=SuccessfulAdapter(),
+                ),
+            ],
+            config=GenerationConfig(),
+            timeout_seconds=0.01,
+        )
+    )
+
+    assert len(results) == 2
+    assert isinstance(results[0].result, ModelRunFailure)
+    assert results[0].result.error_type == "TimeoutError"
+    assert isinstance(results[1].result, ModelResponse)
+    assert results[1].result.content == "Hello!"
+
+
+def test_continues_after_adapter_error() -> None:
+    results = asyncio.run(
+        run_benchmark(
+            test_cases=[
+                DatasetTestCase(
+                    id="qa-1", category="factual-qa", input="What is Python?"
+                )
+            ],
+            models=[
+                ModelTarget(
+                    provider="test-provider",
+                    model="failing-model",
+                    adapter=FailingAdapter(),
+                ),
+                ModelTarget(
+                    provider="test-provider",
+                    model="working-model",
+                    adapter=SuccessfulAdapter(),
+                ),
+            ],
+            config=GenerationConfig(),
+        )
+    )
+
+    assert len(results) == 2
+
+    assert isinstance(results[0].result, ModelRunFailure)
+    assert results[0].result.error_type == "ModelAdapterError"
+
+    assert isinstance(results[1].result, ModelResponse)
+    assert results[1].result.content == "Hello!"

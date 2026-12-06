@@ -1,3 +1,4 @@
+import asyncio
 from dataclasses import dataclass
 from time import perf_counter
 
@@ -22,9 +23,19 @@ async def run_model(
     config: GenerationConfig,
     provider: str,
     model: str,
+    timeout_seconds: float = 30.0,
 ) -> ModelResponse | ModelRunFailure:
     try:
-        return await adapter.generate(prompt, config)
+        return await asyncio.wait_for(
+            adapter.generate(prompt, config), timeout=timeout_seconds
+        )
+    except TimeoutError:
+        return ModelRunFailure(
+            provider=provider,
+            model=model,
+            error_type="TimeoutError",
+            message=f"Model call exceeded {timeout_seconds} seconds",
+        )
     except ModelAdapterError as error:
         return ModelRunFailure(
             provider=provider,
@@ -38,6 +49,7 @@ async def run_benchmark(
     test_cases: list[TestCase],
     models: list[ModelTarget],
     config: GenerationConfig,
+    timeout_seconds: float = 30.0,
 ) -> list[BenchmarkResult]:
     results: list[BenchmarkResult] = []
 
@@ -58,6 +70,7 @@ async def run_benchmark(
                 config,
                 provider=target.provider,
                 model=target.model,
+                timeout_seconds=timeout_seconds,
             )
             latency_ms = (perf_counter() - started_at) * 1000
             results.append(
