@@ -59,7 +59,8 @@
 
 ### Метрики MVP
 
-- [ ] `AnswerCorrectness`: сравнение с эталоном через отдельный judge-интерфейс; для первого среза поддержать детерминированную нормализованную проверку и явно указать её ограничения.
+- [x] `AnswerCorrectness` first slice: deterministic normalized exact match against the expected answer; document that paraphrases and semantic equivalence are not recognized.
+- [ ] Add a judge interface for semantic `AnswerCorrectness` evaluation.
 - [ ] `AnswerRelevancy`: оценка соответствия вопросу по judge-контракту; при отсутствии настроенного judge сообщать, что метрика недоступна, а не подменять её фиктивной оценкой.
 - [ ] `Latency`: детерминированная метрика по измеренному времени генерации.
 - [ ] Сохранять основание оценки и версию/идентификатор оценщика для каждой недетерминированной метрики.

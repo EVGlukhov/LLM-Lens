@@ -5,5 +5,5 @@
   },
   "ruff.importStrategy": "fromEnvironment",
   "cSpell.language": "en,ru-RU",
-  "cSpell.words": ["achat", "Giga", "gigachat", "Ollama", "qwen"]
+  "cSpell.words": ["achat", "casefolded", "Giga", "gigachat", "Ollama", "qwen"]
 }
